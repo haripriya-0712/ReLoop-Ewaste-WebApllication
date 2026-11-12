@@ -281,3 +281,4 @@ CREATE POLICY "Users view chat messages"
 CREATE POLICY "Admin view audit logs"
   ON public.audit_logs FOR SELECT
   USING (public.is_admin());
+

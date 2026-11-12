@@ -233,3 +233,4 @@ export async function getBulkLotBySlug(slug: string): Promise<BulkLot | null> {
 export async function getRecyclingRecords(): Promise<RecyclingRecord[]> {
   return SEED_RECYCLING_RECORDS;
 }
+

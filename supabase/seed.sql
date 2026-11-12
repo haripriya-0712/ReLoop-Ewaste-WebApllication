@@ -149,3 +149,4 @@ VALUES
   ('seed_initialized', 'system', 'sys-01', '{"mode": "fresh"}'::jsonb, '{"phase": "Phase 3 Database & RLS", "is_demo": true}'::jsonb),
   ('vendor_verified', 'vendor_profiles', 'demo-user-vendor-002', '{"verification_status": "pending"}'::jsonb, '{"verification_status": "verified", "verified_by": "Dr. Vikram Seth"}'::jsonb),
   ('qc_approved', 'refurbishment_jobs', 'p0000000-0000-0000-0000-000000000001', '{"status": "testing"}'::jsonb, '{"status": "approved", "grade": "A", "technician": "Imran Siddiqui"}'::jsonb);
+
