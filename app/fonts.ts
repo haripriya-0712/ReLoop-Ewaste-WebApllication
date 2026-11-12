@@ -13,3 +13,4 @@ export const dmSans = DM_Sans({
   display: "swap",
   weight: ["400", "500", "700"],
 });
+

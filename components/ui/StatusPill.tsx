@@ -106,3 +106,4 @@ export function DemoBadge({ className, size = "sm" }: DemoBadgeProps) {
     </span>
   );
 }
+

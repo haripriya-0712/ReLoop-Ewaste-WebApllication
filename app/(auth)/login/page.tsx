@@ -1,129 +1,195 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck, Sparkles, ArrowRight } from "lucide-react";
-import { Button, Input, useToast, DemoBadge } from "@/components/ui";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowLeft, ArrowRight, Lock, Mail, AlertCircle } from "lucide-react";
+import { loginSchema, type LoginInput } from "@/lib/validation/auth";
+import { signIn } from "@/lib/services/auth";
+import { Button, Input, useToast, Skeleton } from "@/components/ui";
 
-export default function LoginPage() {
+function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const toast = useToast();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const redirectTarget = searchParams.get("redirect") || "";
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      toast.info(
-        "Phase 2 Auth Incoming",
-        "Full Supabase Auth & role-based middleware redirects active in Phase 2."
-      );
-    }, 800);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = async (data: LoginInput) => {
+    setFormError(null);
+    const res = await signIn(data);
+
+    if (res.error) {
+      setFormError(res.error);
+      return;
+    }
+
+    toast.success("Welcome back!", "Redirecting to your dashboard...");
+    const dest = redirectTarget || res.redirectPath || "/customer/dashboard";
+    router.push(dest);
+    router.refresh();
+  };
+
+  const fillQuickCredentials = (email: string, pass: string = "demo1234") => {
+    setValue("email", email, { shouldValidate: true });
+    setValue("password", pass, { shouldValidate: true });
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-offwhite">
-      {/* Brand Panel (Split Screen) */}
-      <div className="hidden md:flex md:w-1/2 bg-forest-900 text-white p-12 flex-col justify-between border-r border-forest-800 relative overflow-hidden">
-        <div className="space-y-4 relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-forest-700 flex items-center justify-center text-white">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                <path d="M16 21h5v-5" />
-              </svg>
-            </div>
-            <span className="font-display font-bold text-xl tracking-tight text-white">
-              ReLoop
-            </span>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="text-xs text-charcoal-500 hover:text-forest-700 inline-flex items-center gap-1 font-display transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to site</span>
+        </Link>
+        <span className="text-xs text-charcoal-500">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/signup"
+            className="font-display font-semibold text-forest-700 hover:underline"
+          >
+            Sign up
           </Link>
-          <div className="pt-8">
-            <DemoBadge />
-          </div>
-          <h2 className="text-3xl lg:text-4xl font-display font-bold text-white tracking-tight leading-snug">
-            Circular Electronics. <br />
-            Audited &amp; Verified.
-          </h2>
-          <p className="text-xs sm:text-sm text-sage-200/80 max-w-md leading-relaxed">
-            Sign in to track your e-waste requests, inspect device outcomes, manage store purchases,
-            or access wholesale bulk lots.
-          </p>
-        </div>
-
-        <div className="pt-8 border-t border-white/10 text-xs text-sage-300 space-y-2">
-          <p className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-signal" />
-            <span>Role-Based Access: Customer · Vendor · Staff · Admin</span>
-          </p>
-        </div>
+        </span>
       </div>
 
-      {/* Form Area */}
-      <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 lg:px-16 py-12">
-        <div className="w-full max-w-md mx-auto space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl sm:text-3xl font-display font-bold text-charcoal-900 tracking-tight">
+          Sign In to ReLoop
+        </h1>
+        <p className="text-xs sm:text-sm text-charcoal-600">
+          Access your device tracking, customer orders, or vendor procurement.
+        </p>
+      </div>
+
+      {formError && (
+        <div className="p-3.5 rounded-lg border border-status-error-border bg-status-error-bg text-status-error-text text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <span>{formError}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <Input
+          label="Email Address"
+          type="email"
+          placeholder="your.email@example.com"
+          leftIcon={<Mail className="w-4 h-4" />}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+
+        <div className="space-y-1">
           <div className="flex items-center justify-between">
+            <span className="block text-xs font-display font-medium text-charcoal-700 uppercase tracking-wider">
+              Password
+            </span>
             <Link
-              href="/"
-              className="text-xs text-charcoal-500 hover:text-forest-700 inline-flex items-center gap-1 font-display"
+              href="/reset-password"
+              className="text-xs text-forest-700 hover:underline font-medium"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to home</span>
+              Forgot password?
             </Link>
           </div>
+          <Input
+            type="password"
+            placeholder="••••••••"
+            leftIcon={<Lock className="w-4 h-4" />}
+            error={errors.password?.message}
+            {...register("password")}
+          />
+        </div>
 
-          <div className="space-y-1">
-            <h1 className="text-2xl font-display font-bold text-charcoal-900">
-              Sign In to ReLoop
-            </h1>
-            <p className="text-xs text-charcoal-500">
-              Enter your credentials to access your dashboard.
-            </p>
-          </div>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="w-full justify-center mt-2"
+          isLoading={isSubmitting}
+          rightIcon={<ArrowRight className="w-4 h-4" />}
+        >
+          Sign In
+        </Button>
+      </form>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <Input
-              label="Email Address"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="user@reloop.org"
-              required
-            />
-            <Input
-              label="Password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              required
-            />
-            <Button
-              type="submit"
-              variant="primary"
-              size="md"
-              className="w-full justify-center"
-              isLoading={isLoading}
-              rightIcon={<ArrowRight className="w-4 h-4" />}
-            >
-              Sign In
-            </Button>
-          </form>
-
-          <div className="p-3.5 rounded-lg bg-sage-50 border border-sage-200 text-xs text-charcoal-600 space-y-1">
-            <p className="font-display font-semibold text-charcoal-800">
-              Phase 2 Note (Auth &amp; Roles)
-            </p>
-            <p className="text-[11px] leading-relaxed">
-              Full role-based authentication (`customer`, `vendor`, `collection_staff`, `admin`)
-              with Supabase Auth and route guard middleware will be implemented in Phase 2.
-            </p>
-          </div>
+      {/* Quick Autofill Helper for Testing */}
+      <div className="pt-4 border-t border-sage-200 space-y-2">
+        <span className="text-[11px] font-display uppercase tracking-wider text-charcoal-500 font-semibold block">
+          Quick Autofill for Testing Credentials:
+        </span>
+        <div className="flex flex-wrap gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => fillQuickCredentials("customer@reloop.org")}
+            className="px-2.5 py-1 rounded bg-sage-100 hover:bg-sage-200 text-charcoal-800 font-mono text-[11px] transition-colors"
+          >
+            Customer
+          </button>
+          <button
+            type="button"
+            onClick={() => fillQuickCredentials("vendor@reloop.org")}
+            className="px-2.5 py-1 rounded bg-sage-100 hover:bg-sage-200 text-charcoal-800 font-mono text-[11px] transition-colors"
+          >
+            Verified Vendor
+          </button>
+          <button
+            type="button"
+            onClick={() => fillQuickCredentials("unverified@reloop.org")}
+            className="px-2.5 py-1 rounded bg-sage-100 hover:bg-sage-200 text-charcoal-800 font-mono text-[11px] transition-colors"
+          >
+            Pending Vendor
+          </button>
+          <button
+            type="button"
+            onClick={() => fillQuickCredentials("staff@reloop.org")}
+            className="px-2.5 py-1 rounded bg-sage-100 hover:bg-sage-200 text-charcoal-800 font-mono text-[11px] transition-colors"
+          >
+            Staff
+          </button>
+          <button
+            type="button"
+            onClick={() => fillQuickCredentials("admin@reloop.org")}
+            className="px-2.5 py-1 rounded bg-sage-100 hover:bg-sage-200 text-charcoal-800 font-mono text-[11px] transition-colors"
+          >
+            Admin
+          </button>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4 p-8">
+          <Skeleton className="h-8 w-48" />
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      }
+    >
+      <LoginForm />
+    </Suspense>
   );
 }

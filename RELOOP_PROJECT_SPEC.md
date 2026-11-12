@@ -303,3 +303,4 @@ An AI assistant that answers anything related to e-waste: how to dispose of a sp
 ## 13. Acceptance Checklist
 
 - Phase-by-phase verification.
+

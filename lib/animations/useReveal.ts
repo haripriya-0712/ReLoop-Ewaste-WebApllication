@@ -53,3 +53,4 @@ export function useReveal<T extends HTMLElement = HTMLElement>(
 
   return containerRef;
 }
+

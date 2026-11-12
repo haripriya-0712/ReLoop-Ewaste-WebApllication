@@ -155,3 +155,4 @@ export function Timeline({ events, className }: TimelineProps) {
     </div>
   );
 }
+
