@@ -254,3 +254,4 @@ export default function CustomerDashboardPage() {
     </DashboardShell>
   );
 }
+

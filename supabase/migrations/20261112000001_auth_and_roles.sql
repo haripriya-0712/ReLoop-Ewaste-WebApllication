@@ -203,3 +203,4 @@ CREATE POLICY "Staff view own profile or admin view all"
 CREATE POLICY "Only admin can manage staff profiles"
   ON public.staff_profiles FOR ALL
   USING (public.is_admin());
+
