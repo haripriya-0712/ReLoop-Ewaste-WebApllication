@@ -51,6 +51,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             type={type}
             disabled={disabled}
+            aria-invalid={!!error}
+            aria-describedby={
+              error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined
+            }
             className={cn(
               "w-full rounded-md border bg-white px-3.5 py-2 text-sm text-charcoal-900 placeholder:text-charcoal-400 transition-colors focus:border-forest-600 focus:outline-none focus:ring-1 focus:ring-forest-600 disabled:bg-sage-50 disabled:text-charcoal-400 disabled:cursor-not-allowed",
               error
@@ -69,9 +73,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error ? (
-          <p className="text-xs text-status-error-text font-medium">{error}</p>
+          <p id={`${inputId}-error`} className="text-xs text-status-error-text font-medium">{error}</p>
         ) : helperText ? (
-          <p className="text-xs text-charcoal-500">{helperText}</p>
+          <p id={`${inputId}-helper`} className="text-xs text-charcoal-500">{helperText}</p>
         ) : null}
       </div>
     );
