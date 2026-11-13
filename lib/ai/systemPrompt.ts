@@ -96,3 +96,4 @@ export const ECO_GUIDE_SAMPLE_PROMPTS: PromptTemplate[] = [
     },
   },
 ];
+

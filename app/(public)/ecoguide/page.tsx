@@ -52,6 +52,7 @@ function EcoGuidePageContent() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const hasHandledQueryRef = useRef(false);
 
   // Load sessions from storage
   useEffect(() => {
@@ -68,13 +69,17 @@ function EcoGuidePageContent() {
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0];
 
-  // Auto-fill or send query from URL param ?q=...
+  // Auto-fill or send query from URL param ?q=... (once only)
   useEffect(() => {
     const q = searchParams.get("q");
-    if (q && activeSession && !isStreaming) {
+    if (q && activeSession && !isStreaming && !hasHandledQueryRef.current) {
+      hasHandledQueryRef.current = true;
       handleSendMessage(q);
+      if (typeof window !== "undefined") {
+        window.history.replaceState({}, "", window.location.pathname);
+      }
     }
-  }, [searchParams, activeSessionId]);
+  }, [searchParams, activeSession, isStreaming]);
 
   // Scroll to bottom on new messages
   useEffect(() => {

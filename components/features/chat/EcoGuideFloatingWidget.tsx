@@ -455,3 +455,4 @@ export function EcoGuideFloatingWidget() {
     </>
   );
 }
+
