@@ -241,6 +241,23 @@ export interface VendorOrder {
   created_at: string;
 }
 
+export interface RecyclingPartner {
+  id: string;
+  name: string;
+  registration_number: string;
+  facility_type: string;
+  certifications: string[];
+  accepted_materials: string[];
+  contact_person: string;
+  phone: string;
+  email: string;
+  city: string;
+  state: string;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string;
+}
+
 export interface RecyclingRecord {
   id: string;
   manifest_number: string;
@@ -251,6 +268,8 @@ export interface RecyclingRecord {
   status: RecyclingStatus;
   dispatch_date?: string;
   completion_date?: string;
+  certificate_number?: string;
+  certificate_url?: string;
   is_demo: boolean;
 }
 

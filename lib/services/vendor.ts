@@ -520,3 +520,4 @@ export async function updateVendorOrderStatus(
 export async function getDiagnosticCandidates(): Promise<BulkLotCandidate[]> {
   return createdBulkLotCandidates;
 }
+
