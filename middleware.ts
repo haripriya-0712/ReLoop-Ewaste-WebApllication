@@ -84,8 +84,8 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // C. Vendor Routes (/vendor/*)
-  if (pathname.startsWith("/vendor")) {
+  // C. Vendor Dashboard Routes (/vendor/*) - Note: /vendor-portal is a public landing page
+  if (pathname.startsWith("/vendor/") || pathname === "/vendor") {
     if (!user) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);

@@ -159,3 +159,4 @@ export function placeOrder(input: PlaceOrderInput): PlacedOrder {
   clearCart();
   return order;
 }
+
