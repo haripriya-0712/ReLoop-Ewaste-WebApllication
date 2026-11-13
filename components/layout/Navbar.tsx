@@ -16,12 +16,24 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { gsap, prefersReducedMotion } from "@/lib/animations/gsap";
+import { getCartTotals } from "@/lib/services/cart";
 
 export function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
   const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    // Sync cart badge count
+    setCartCount(getCartTotals().itemsCount);
+    const handleCartSync = () => {
+      setCartCount(getCartTotals().itemsCount);
+    };
+    window.addEventListener("reloop_cart_updated", handleCartSync);
+    return () => window.removeEventListener("reloop_cart_updated", handleCartSync);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -139,9 +151,11 @@ export function Navbar() {
               title="Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-forest-700 text-white text-[10px] font-mono font-bold flex items-center justify-center">
-                0
-              </span>
+              {cartCount > 0 && (
+                <span className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-forest-700 text-white text-[10px] font-mono font-bold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </Link>
 
             {/* Login / Auth */}
@@ -170,9 +184,11 @@ export function Navbar() {
               className="p-2 text-charcoal-700 hover:text-forest-900 relative"
             >
               <ShoppingBag className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-3.5 h-3.5 rounded-full bg-forest-700 text-white text-[9px] font-mono flex items-center justify-center">
-                0
-              </span>
+              {cartCount > 0 && (
+                <span className="absolute top-1 right-1 min-w-[14px] h-3.5 px-0.5 rounded-full bg-forest-700 text-white text-[9px] font-mono flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </Link>
             <button
               type="button"
