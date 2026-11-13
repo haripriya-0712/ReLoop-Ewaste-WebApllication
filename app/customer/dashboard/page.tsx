@@ -14,6 +14,9 @@ import {
   ArrowRight,
   ShieldCheck,
   RefreshCw,
+  Bell,
+  DollarSign,
+  ExternalLink,
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import {
@@ -26,15 +29,25 @@ import {
   DemoBadge,
 } from "@/components/ui";
 import { getSessionUser, signOut, type AuthSessionUser } from "@/lib/services/auth";
+import { getNotifications, markAsRead } from "@/lib/services/notifications";
+import { NotificationItem } from "@/types/database";
 
 export default function CustomerDashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<AuthSessionUser | null>(null);
+  const [customerNotifs, setCustomerNotifs] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
     getSessionUser().then((u) => {
       if (u) setUser(u);
     });
+    getNotifications("customer").then((list) => setCustomerNotifs(list));
+
+    const handleSync = () => {
+      getNotifications("customer").then((list) => setCustomerNotifs(list));
+    };
+    window.addEventListener("reloop_notifications_updated", handleSync);
+    return () => window.removeEventListener("reloop_notifications_updated", handleSync);
   }, []);
 
   const navItems = [
@@ -169,6 +182,54 @@ export default function CustomerDashboardPage() {
             </Link>
           </div>
         </DataCard>
+
+        {/* Customer Notification Stream */}
+        {customerNotifs.length > 0 && (
+          <DataCard className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-forest-700" />
+                <h3 className="font-display font-bold text-base text-charcoal-900">
+                  Recent Alerts &amp; Valuation Updates
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-charcoal-500">
+                {customerNotifs.filter((n) => !n.is_read).length} unread
+              </span>
+            </div>
+
+            <div className="divide-y divide-sage-100">
+              {customerNotifs.map((n) => (
+                <div key={n.id} className="py-3 first:pt-0 last:pb-0 flex items-start justify-between gap-3 text-xs">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <strong className="text-charcoal-900">{n.title}</strong>
+                      {!n.is_read && <span className="w-1.5 h-1.5 rounded-full bg-forest-700" />}
+                    </div>
+                    <p className="text-charcoal-600 leading-relaxed">{n.message}</p>
+                    <span className="text-[10px] font-mono text-charcoal-400">
+                      {new Date(n.created_at).toLocaleDateString("en-IN", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+
+                  {n.link_url && (
+                    <Link
+                      href={n.link_url}
+                      className="text-forest-700 hover:underline flex items-center gap-1 font-bold shrink-0 pt-0.5"
+                    >
+                      View <ExternalLink className="w-3 h-3" />
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          </DataCard>
+        )}
 
         {/* Processed Devices Table */}
         <DataCard className="space-y-4">

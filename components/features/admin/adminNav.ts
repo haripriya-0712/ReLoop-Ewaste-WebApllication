@@ -9,6 +9,9 @@ import {
   Cpu,
   Recycle,
   FileText,
+  CreditCard,
+  Bell,
+  BarChart3,
 } from "lucide-react";
 import { NavLinkItem } from "@/components/layout/DashboardShell";
 
@@ -33,6 +36,9 @@ export function getAdminNavItems(pendingVendorsCount: number = 2, pendingSubmiss
     { label: "Refurbishment & Store", href: "/admin/refurbishment", icon: ShieldCheck },
     { label: "Bulk Lots & Inventory", href: "/admin/bulk-lots", icon: Cpu },
     { label: "Recycling Records", href: "/admin/recycling", icon: Recycle },
+    { label: "Payments & Payouts", href: "/admin/payments", icon: CreditCard },
+    { label: "Notifications", href: "/admin/notifications", icon: Bell },
+    { label: "Circular Reports", href: "/admin/reports", icon: BarChart3 },
     { label: "Audit Logs", href: "/admin/audit-logs", icon: FileText },
   ];
 }

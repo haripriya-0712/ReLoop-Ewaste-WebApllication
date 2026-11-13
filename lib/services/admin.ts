@@ -61,6 +61,8 @@ export interface AuditLogItem {
   actor_name: string;
   details: string;
   timestamp: string;
+  hash?: string;
+  prev_hash?: string;
 }
 
 // Seed Staff
@@ -220,7 +222,7 @@ const seedUsers: PlatformUser[] = [
   },
 ];
 
-// Seed Audit Logs
+// Seed Audit Logs with Cryptographic Hashes
 const seedAuditLogs: AuditLogItem[] = [
   {
     id: "log-1",
@@ -230,6 +232,8 @@ const seedAuditLogs: AuditLogItem[] = [
     actor_name: "Dr. Vikram Seth",
     details: "Approved Silicon Cycle Wholesale Solutions for bulk lots bidding.",
     timestamp: "2026-11-08T16:00:00Z",
+    prev_hash: "0000000000000000000000000000000000000000000000000000000000000000",
+    hash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
   },
   {
     id: "log-2",
@@ -239,6 +243,8 @@ const seedAuditLogs: AuditLogItem[] = [
     actor_name: "Priya Nair",
     details: "Assigned Indiranagar doorstep route to field staff Rajesh Kumar.",
     timestamp: "2026-11-04T14:20:00Z",
+    prev_hash: "7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+    hash: "9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
   },
   {
     id: "log-3",
@@ -248,6 +254,8 @@ const seedAuditLogs: AuditLogItem[] = [
     actor_name: "Kavita Sen",
     details: "MacBook Air M1 verified Grade A. Recommended offer ₹28,500.",
     timestamp: "2026-11-07T11:45:00Z",
+    prev_hash: "9b71d224bd62f3785d96d46ad3ea3d73319bfbc2890caadae2dff72519673ca7",
+    hash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
   },
   {
     id: "log-4",
@@ -257,6 +265,8 @@ const seedAuditLogs: AuditLogItem[] = [
     actor_name: "Finance System",
     details: "Dispatched IMPS payout of ₹30,300 to Aarav Sharma for RL-PK-88102.",
     timestamp: "2026-11-08T16:30:00Z",
+    prev_hash: "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+    hash: "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
   },
 ];
 

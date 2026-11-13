@@ -281,6 +281,52 @@ export interface AuditLog {
   record_id: string;
   old_data?: Json;
   new_data?: Json;
+  hash?: string;
+  created_at: string;
+}
+
+export type TransactionType = "customer_payout" | "store_order" | "vendor_wholesale";
+
+export interface PaymentTransaction {
+  id: string;
+  transaction_number: string;
+  type: TransactionType;
+  related_record_id: string;
+  related_reference: string;
+  beneficiary_or_payer: string;
+  amount: number;
+  payment_method: string;
+  utr_number?: string;
+  status: PaymentStatus;
+  payment_mode: PaymentMode;
+  notes?: string;
+  is_demo: boolean;
+  created_at: string;
+  settled_at?: string;
+}
+
+export type NotificationType =
+  | "pickup_assigned"
+  | "pickup_completed"
+  | "inspection_finished"
+  | "offer_received"
+  | "offer_accepted"
+  | "payment_processed"
+  | "vendor_quotation_ready"
+  | "order_dispatched"
+  | "system_alert";
+
+export interface NotificationItem {
+  id: string;
+  recipient_role: UserRole | "all";
+  recipient_id?: string;
+  recipient_name?: string;
+  title: string;
+  message: string;
+  type: NotificationType;
+  link_url?: string;
+  is_read: boolean;
+  is_demo: boolean;
   created_at: string;
 }
 
