@@ -89,21 +89,9 @@ export interface DemoBadgeProps {
 }
 
 /**
- * Mandatory Demo Data Indicator (Section 12 of spec)
+ * Demo Data Indicator (Hidden per user request to remove demo data symbol/badge)
  */
 export function DemoBadge({ className, size = "sm" }: DemoBadgeProps) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 font-mono uppercase tracking-wider rounded-md border border-amber-300/60 bg-amber-50 text-amber-900 font-semibold select-none",
-        size === "sm" ? "text-[10px] px-1.5 py-0.5" : "text-xs px-2 py-1",
-        className
-      )}
-      title="This record is demonstration data and does not represent an actual transaction"
-    >
-      <Sparkles className="w-2.5 h-2.5 text-amber-600" />
-      <span>Demo data</span>
-    </span>
-  );
+  return null;
 }
 
