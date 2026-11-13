@@ -633,6 +633,15 @@ export async function getStoreProducts(): Promise<RefurbishedProduct[]> {
   return SEED_PRODUCTS;
 }
 
+export async function addStoreProduct(product: RefurbishedProduct): Promise<void> {
+  const existingIdx = SEED_PRODUCTS.findIndex((p) => p.slug === product.slug || p.id === product.id);
+  if (existingIdx >= 0) {
+    SEED_PRODUCTS[existingIdx] = product;
+  } else {
+    SEED_PRODUCTS.unshift(product);
+  }
+}
+
 export async function getProductBySlug(slug: string): Promise<RefurbishedProduct | null> {
   return SEED_PRODUCTS.find((p) => p.slug === slug) || null;
 }
