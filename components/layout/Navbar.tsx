@@ -61,6 +61,7 @@ export function Navbar() {
     { label: "Refurbished Store", href: "/store" },
     { label: "Track Pickup", href: "/track" },
     { label: "Vendor Portal", href: "/vendor-portal" },
+    { label: "EcoGuide AI", href: "/ecoguide" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ];
