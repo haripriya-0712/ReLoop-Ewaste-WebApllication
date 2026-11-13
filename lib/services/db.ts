@@ -268,6 +268,9 @@ export interface PickupWithDetails {
   final_offer?: number;
   is_offer_accepted?: boolean;
   payout_status: PaymentStatus;
+  failure_reason?: string;
+  collection_photos?: string[];
+  handover_confirmed_at?: string;
   is_demo: boolean;
   assigned_staff_name?: string;
   created_at: string;
