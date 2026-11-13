@@ -1,6 +1,7 @@
 import React from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { EcoGuideFloatingWidget } from "@/components/features/chat/EcoGuideFloatingWidget";
 
 export default function PublicLayout({
   children,
@@ -12,7 +13,9 @@ export default function PublicLayout({
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <EcoGuideFloatingWidget />
     </div>
   );
 }
+
 

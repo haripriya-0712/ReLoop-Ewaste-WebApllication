@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ShieldCheck,
@@ -53,6 +54,7 @@ import { CircuitMotif } from "@/components/ui/CircuitMotif";
 import { gsap, prefersReducedMotion } from "@/lib/animations/gsap";
 
 export default function HomePage() {
+  const router = useRouter();
   const toast = useToast();
   const heroRef = useRef<HTMLDivElement>(null);
 
@@ -68,6 +70,7 @@ export default function HomePage() {
   const [activeStep, setActiveStep] = useState(1);
   const [demoFiles, setDemoFiles] = useState<FileItem[]>([]);
   const [btnLoading, setBtnLoading] = useState(false);
+  const [ecoGuideTeaserInput, setEcoGuideTeaserInput] = useState("");
 
   // GSAP Hero Reveal Animation
   useEffect(() => {
@@ -787,6 +790,110 @@ export default function HomePage() {
               </ChartWrapper>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: ASK ECOGUIDE TEASER BLOCK (RELOOP_PROJECT_SPEC.md Section 5.1 item 6 & Section 9) */}
+      <section className="py-16 sm:py-20 border-b border-sage-200 bg-forest-900 text-white relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-forest-800 text-signal text-xs font-display font-bold uppercase tracking-wider mb-2 border border-forest-700">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Autonomous Circular Advisor</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-display font-bold tracking-tight text-white">
+                Have E-Waste Questions? Ask EcoGuide.
+              </h2>
+              <p className="text-sm text-sage-300 max-w-2xl mt-2 leading-relaxed">
+                Instant guidance on lithium battery hazards, NIST SP 800-88 cryptographic drive wiping,
+                and how ReLoop routes devices across Refurbishment, Wholesale Parts, and Zero-Landfill Smelting.
+              </p>
+            </div>
+            <Link href="/ecoguide">
+              <Button variant="signal" size="md" rightIcon={<ArrowRight className="w-4 h-4" />}>
+                Open Full Console
+              </Button>
+            </Link>
+          </div>
+
+          {/* Bento Prompt Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {[
+              {
+                title: "Swollen Battery Hazard",
+                query: "My laptop battery is swollen and pushing the trackpad up. Is it dangerous?",
+                tag: "Safety",
+              },
+              {
+                title: "Data Destruction Standard",
+                query: "How can I securely wipe my SSD before giving my old laptop to ReLoop?",
+                tag: "Privacy",
+              },
+              {
+                title: "Three Circular Pathways",
+                query: "What are ReLoop's three circular pathways and how do you decide device routing?",
+                tag: "Circular",
+              },
+              {
+                title: "Repair Shop Bulk Lots",
+                query: "I run an independent repair shop. Can I buy broken phones and motherboards in bulk?",
+                tag: "Wholesale",
+              },
+            ].map((card, idx) => (
+              <div
+                key={idx}
+                onClick={() => router.push(`/ecoguide?q=${encodeURIComponent(card.query)}`)}
+                className="p-5 rounded-xl bg-forest-800/80 border border-forest-700/80 hover:border-signal/80 hover:bg-forest-800 transition-all cursor-pointer group flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-forest-900 text-sage-300 border border-forest-700">
+                      {card.tag}
+                    </span>
+                    <Sparkles className="w-3.5 h-3.5 text-signal opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                  <h4 className="text-sm font-display font-bold text-white group-hover:text-signal transition-colors">
+                    {card.title}
+                  </h4>
+                  <p className="text-xs text-sage-300 line-clamp-2 leading-relaxed">
+                    &ldquo;{card.query}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center text-xs font-display font-medium text-sage-300 group-hover:text-white transition-colors">
+                  <span>Ask this question</span>
+                  <ChevronRight className="w-3.5 h-3.5 ml-1 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Interactive Prompt Launcher */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ecoGuideTeaserInput.trim()) {
+                router.push(`/ecoguide?q=${encodeURIComponent(ecoGuideTeaserInput.trim())}`);
+              }
+            }}
+            className="flex flex-col sm:flex-row gap-3 max-w-3xl bg-forest-800/60 p-2.5 rounded-2xl border border-forest-700"
+          >
+            <input
+              type="text"
+              value={ecoGuideTeaserInput}
+              onChange={(e) => setEcoGuideTeaserInput(e.target.value)}
+              placeholder="Ask anything (e.g., 'How do I dispose of old CRT monitors or bloated LiPo cells?')..."
+              className="flex-1 px-4 py-2.5 rounded-xl bg-forest-900 border border-forest-700 text-white placeholder:text-sage-400 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-signal"
+            />
+            <Button
+              type="submit"
+              variant="signal"
+              disabled={!ecoGuideTeaserInput.trim()}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+            >
+              Ask EcoGuide
+            </Button>
+          </form>
         </div>
       </section>
 

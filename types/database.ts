@@ -330,3 +330,26 @@ export interface NotificationItem {
   created_at: string;
 }
 
+export interface ChatMessage {
+  id: string;
+  session_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  suggested_action?: {
+    label: string;
+    href: string;
+    icon?: string;
+  } | null;
+  created_at: string;
+}
+
+export interface ChatSession {
+  id: string;
+  user_id?: string | null;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  messages?: ChatMessage[];
+}
+
+
