@@ -212,6 +212,93 @@ let refurbJobs: RefurbishmentJobDetail[] = [
     created_at: "2026-11-11T10:00:00Z",
     updated_at: "2026-11-13T09:30:00Z",
   },
+  {
+    id: "rf-job-104",
+    inspection_id: "insp-005",
+    device_title: "Google Pixel 6 Pro (128GB / Stormy Black)",
+    brand: "Google",
+    model: "Pixel 6 Pro",
+    category_name: "Smartphones & Tablets",
+    technician_id: "tech-02",
+    technician_name: "Anjali Verma",
+    status: "in_repair",
+    repair_requirements:
+      "Precision antenna ground pad micro-soldering, camera visor scratch polish, loudspeaker lint vacuum, and battery drain calibration.",
+    replacement_parts: [
+      {
+        id: "pt-4",
+        part_name: "OEM Camera Visor Glass Bezel",
+        cost: 750,
+        supplier: "Global Mobile Spares",
+      },
+    ],
+    total_parts_cost: 750,
+    labor_cost: 600,
+    before_images: [
+      "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=800&auto=format&fit=crop&q=80",
+    ],
+    after_images: [],
+    quality_checklist: {
+      "OLED 120Hz Smooth Touch Actuation": true,
+      "5G Sub-6 Antenna Reception Quality": true,
+      "Optical In-Display Fingerprint Sensor": true,
+      "Battery Capacity Verification (>90%)": true,
+      "NIST 800-88 Purge Factory Restore": true,
+    },
+    condition_grade: "B",
+    is_published: false,
+    created_at: "2026-11-12T14:00:00Z",
+    updated_at: "2026-11-13T11:00:00Z",
+  },
+  {
+    id: "rf-job-105",
+    inspection_id: "insp-006",
+    device_title: "Lenovo ThinkCentre M720q Tiny (Core i5 / 16GB / 256GB SSD)",
+    brand: "Lenovo",
+    model: "ThinkCentre M720q",
+    category_name: "Desktops & Workstations",
+    technician_id: "tech-03",
+    technician_name: "Kavita Sen",
+    status: "approved",
+    repair_requirements:
+      "CMOS battery replacement, heatsink de-dusting, fresh Noctua NT-H1 thermal paste application, and 12-hour continuous Prime95 load test.",
+    replacement_parts: [
+      {
+        id: "pt-5",
+        part_name: "CR2032 Lithium Coin Battery Pair",
+        cost: 120,
+        supplier: "Electronics Hub Bengaluru",
+      },
+      {
+        id: "pt-6",
+        part_name: "Noctua NT-H1 Thermal Paste",
+        cost: 450,
+        supplier: "PrimeABGB",
+      },
+    ],
+    total_parts_cost: 570,
+    labor_cost: 750,
+    before_images: [
+      "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=800&auto=format&fit=crop&q=80",
+    ],
+    after_images: [
+      "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=800&auto=format&fit=crop&q=80",
+    ],
+    quality_checklist: {
+      "Dual DisplayPort Video Output": true,
+      "Gigabit Ethernet 1000Mbps Loopback": true,
+      "MemTest86 4-Pass Zero Errors": true,
+      "Acoustic Noise <30dB Under Load": true,
+      "NIST 800-88 NVMe Secure Erase": true,
+    },
+    qc_approved_by: "Dr. Vikram Seth (Platform Administrator)",
+    qc_approved_at: "2026-11-13T16:00:00Z",
+    qc_notes: "Compact unit runs exceptionally cool (62C under 100% CPU load). Grade A certified.",
+    condition_grade: "A",
+    is_published: false,
+    created_at: "2026-11-12T10:00:00Z",
+    updated_at: "2026-11-13T16:00:00Z",
+  },
 ];
 
 export async function getRefurbishmentJobs(): Promise<RefurbishmentJobDetail[]> {
