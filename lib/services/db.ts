@@ -4,10 +4,14 @@ import {
   RecyclingRecord,
   Category,
   PickupRequest,
+  PickupStatus,
   PickupStatusHistory,
   EwasteSubmission,
   SubmissionItem,
   Inspection,
+  SubmissionType,
+  PaymentStatus,
+  ProcessingOutcome,
 } from "@/types/database";
 
 // Seeded Categories
@@ -209,6 +213,414 @@ export const SEED_RECYCLING_RECORDS: RecyclingRecord[] = [
   },
 ];
 
+// Rich Pickup Details Model for Phase 4 Tracking
+export interface InspectedItemDetail {
+  id: string;
+  category_id?: string;
+  category_name?: string;
+  brand: string;
+  model_name: string;
+  approximate_age_years?: number;
+  condition_description: string;
+  powers_on: boolean;
+  has_charger: boolean;
+  serial_number?: string;
+  images?: string[];
+  inspection?: {
+    id: string;
+    physical_condition: string;
+    power_status: string;
+    screen_condition: string;
+    battery_condition: string;
+    battery_health_percent?: number;
+    component_condition: string;
+    inspector_notes?: string;
+    outcome: ProcessingOutcome;
+    outcome_reason: string;
+    recommended_offer?: number;
+    inspected_at: string;
+    inspector_name: string;
+  };
+}
+
+export interface PickupWithDetails {
+  id: string;
+  reference_no: string;
+  submission_id: string;
+  user_id: string;
+  customer_name: string;
+  contact_phone: string;
+  address: {
+    street_address: string;
+    apartment_suite?: string;
+    city: string;
+    state: string;
+    postal_code: string;
+    landmark?: string;
+  };
+  scheduled_date: string;
+  scheduled_time_slot: string;
+  status: PickupStatus;
+  submission_type: SubmissionType;
+  total_items: number;
+  items: InspectedItemDetail[];
+  history: PickupStatusHistory[];
+  final_offer?: number;
+  is_offer_accepted?: boolean;
+  payout_status: PaymentStatus;
+  is_demo: boolean;
+  assigned_staff_name?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// Seeded Customer Pickups with Full 8-Status Milestones and Inspection Outcomes
+export const SEED_PICKUPS: PickupWithDetails[] = [
+  {
+    id: "pk-demo-001",
+    reference_no: "RL-PK-88102",
+    submission_id: "sub-demo-001",
+    user_id: "demo-user-customer-001",
+    customer_name: "Aarav Sharma",
+    contact_phone: "9876543210",
+    address: {
+      street_address: "402 Palm Grove Enclave, 12th Main Road",
+      apartment_suite: "Tower B, Flat 402",
+      city: "Bengaluru",
+      state: "Karnataka",
+      postal_code: "560038",
+      landmark: "Opposite Indiranagar Club",
+    },
+    scheduled_date: "2026-11-05",
+    scheduled_time_slot: "09:00 - 12:00 (Morning)",
+    status: "completed",
+    submission_type: "sell",
+    total_items: 2,
+    final_offer: 30300,
+    is_offer_accepted: true,
+    payout_status: "completed",
+    is_demo: true,
+    assigned_staff_name: "Rajesh Kumar (Field Logistics)",
+    created_at: "2026-11-04T10:15:00Z",
+    updated_at: "2026-11-08T16:30:00Z",
+    items: [
+      {
+        id: "item-001",
+        category_id: "c-1",
+        category_name: "Laptops & Notebooks",
+        brand: "Apple",
+        model_name: "MacBook Air M1 (2020) 8GB / 256GB SSD",
+        approximate_age_years: 3,
+        condition_description: "Minor edge scuffs, powers on reliably, original 30W USB-C charger included.",
+        powers_on: true,
+        has_charger: true,
+        serial_number: "C02G415UQ6L4",
+        images: [
+          "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&auto=format&fit=crop&q=80",
+        ],
+        inspection: {
+          id: "insp-001",
+          physical_condition: "Minor cosmetic scratches on bottom plate. Display hinge tight and aligned.",
+          power_status: "Powers on instantly via AC and battery.",
+          screen_condition: "No dead pixels, uniform backlighting, antireflective coating intact.",
+          battery_condition: "88% battery health capacity, 342 charge cycles, normal diagnostic state.",
+          component_condition: "Logic board clean, zero corrosion markers triggered, USB-C ports tested.",
+          inspector_notes:
+            "Device qualifies for Grade A Refurbishment after thermal re-pasting and factory OS re-flash. High retail market demand.",
+          outcome: "refurbishment",
+          outcome_reason: "High economic refurb value; core silicon and Retina panel pristine.",
+          recommended_offer: 28500,
+          inspected_at: "2026-11-07T11:45:00Z",
+          inspector_name: "Kavita Sen (Lead Diagnostics)",
+        },
+      },
+      {
+        id: "item-002",
+        category_id: "c-2",
+        category_name: "Smartphones & Tablets",
+        brand: "Samsung",
+        model_name: "Galaxy S9 (64GB Midnight Black)",
+        approximate_age_years: 6,
+        condition_description: "Cracked front glass digitizer, powers on, battery drains quickly, no charger.",
+        powers_on: true,
+        has_charger: false,
+        serial_number: "R58M12998KL",
+        images: [
+          "https://images.unsplash.com/photo-1580910051074-3eb694886505?w=800&auto=format&fit=crop&q=80",
+        ],
+        inspection: {
+          id: "insp-002",
+          physical_condition: "Spiderweb fracture across front gorilla glass. Back chassis intact.",
+          power_status: "Boots into One UI; charging port loose.",
+          screen_condition: "AMOLED panel exhibits vertical purple line and fractured digitizer.",
+          battery_condition: "Severely degraded (61% remaining capacity, thermal rise under load).",
+          component_condition: "Exynos 9810 motherboard, cameras, and rear sensor arrays fully operational.",
+          inspector_notes:
+            "AMOLED replacement exceeds commercial retail value. Disassembled logic board and sensor modules routed to Bulk Wholesale Lot LOT-2026-08 for repair shops.",
+          outcome: "bulk_parts_recovery",
+          outcome_reason: "Unviable for consumer refurb; valuable working motherboard & camera module.",
+          recommended_offer: 1800,
+          inspected_at: "2026-11-07T14:10:00Z",
+          inspector_name: "Kavita Sen (Lead Diagnostics)",
+        },
+      },
+    ],
+    history: [
+      {
+        id: "hist-01",
+        pickup_id: "pk-demo-001",
+        from_status: undefined,
+        to_status: "pickup_requested",
+        actor_name: "Aarav Sharma (Customer)",
+        notes: "Doorstep pickup request submitted with 2 electronics items.",
+        created_at: "2026-11-04T10:15:00Z",
+      },
+      {
+        id: "hist-02",
+        pickup_id: "pk-demo-001",
+        from_status: "pickup_requested",
+        to_status: "collection_assigned",
+        actor_name: "Priya Nair (Operations Admin)",
+        notes: "Route assigned to Indiranagar field collection agent Rajesh Kumar.",
+        created_at: "2026-11-04T14:20:00Z",
+      },
+      {
+        id: "hist-03",
+        pickup_id: "pk-demo-001",
+        from_status: "collection_assigned",
+        to_status: "pickup_scheduled",
+        actor_name: "System Dispatcher",
+        notes: "Pickup scheduled for 2026-11-05 during 09:00 - 12:00 slot. SMS sent to customer.",
+        created_at: "2026-11-04T16:00:00Z",
+      },
+      {
+        id: "hist-04",
+        pickup_id: "pk-demo-001",
+        from_status: "pickup_scheduled",
+        to_status: "picked_up",
+        actor_name: "Rajesh Kumar (Field Logistics)",
+        notes: "Items verified at customer doorstep. Barcode tags RL-DEV-001 and RL-DEV-002 applied.",
+        created_at: "2026-11-05T10:45:00Z",
+      },
+      {
+        id: "hist-05",
+        pickup_id: "pk-demo-001",
+        from_status: "picked_up",
+        to_status: "received_at_facility",
+        actor_name: "Hub Intake Scanner",
+        notes: "Intake scanned at ReLoop Central Sorting & Diagnostic Hub (Peenya, Bengaluru).",
+        created_at: "2026-11-05T15:20:00Z",
+      },
+      {
+        id: "hist-06",
+        pickup_id: "pk-demo-001",
+        from_status: "received_at_facility",
+        to_status: "inspection",
+        actor_name: "Kavita Sen (Lead Diagnostics)",
+        notes: "Hardware bench testing initiated. Multi-point hardware diagnostics underway.",
+        created_at: "2026-11-07T09:30:00Z",
+      },
+      {
+        id: "hist-07",
+        pickup_id: "pk-demo-001",
+        from_status: "inspection",
+        to_status: "processing",
+        actor_name: "System Routing Engine",
+        notes: "Inspection finalized. Customer accepted verified offer of ₹30,300. Devices routed to Refurbishment and Parts Recovery.",
+        created_at: "2026-11-08T11:00:00Z",
+      },
+      {
+        id: "hist-08",
+        pickup_id: "pk-demo-001",
+        from_status: "processing",
+        to_status: "completed",
+        actor_name: "Finance & Accounts",
+        notes: "IMPS payout of ₹30,300 dispatched to customer bank account. Process closed.",
+        created_at: "2026-11-08T16:30:00Z",
+      },
+    ],
+  },
+  {
+    id: "pk-demo-002",
+    reference_no: "RL-PK-88105",
+    submission_id: "sub-demo-002",
+    user_id: "demo-user-customer-001",
+    customer_name: "Aarav Sharma",
+    contact_phone: "9876543210",
+    address: {
+      street_address: "402 Palm Grove Enclave, 12th Main Road",
+      city: "Bengaluru",
+      state: "Karnataka",
+      postal_code: "560038",
+    },
+    scheduled_date: "2026-11-12",
+    scheduled_time_slot: "13:00 - 16:00 (Afternoon)",
+    status: "inspection",
+    submission_type: "sell",
+    total_items: 1,
+    payout_status: "pending",
+    is_demo: true,
+    assigned_staff_name: "Rajesh Kumar (Field Logistics)",
+    created_at: "2026-11-10T09:00:00Z",
+    updated_at: "2026-11-12T14:45:00Z",
+    items: [
+      {
+        id: "item-003",
+        category_id: "c-1",
+        category_name: "Laptops & Notebooks",
+        brand: "Dell",
+        model_name: "XPS 15 9570 (Core i7 8th Gen / 16GB / 512GB)",
+        approximate_age_years: 5,
+        condition_description: "Powers on, heavy fan buzzing sound, charger included.",
+        powers_on: true,
+        has_charger: true,
+        serial_number: "3FK92M2",
+        images: [
+          "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=800&auto=format&fit=crop&q=80",
+        ],
+        inspection: {
+          id: "insp-003",
+          physical_condition: "Chassis clean, minor palmrest wear.",
+          power_status: "Powers on, diagnostic error code on fan bearing.",
+          screen_condition: "4K UHD touch panel operational with no scratches.",
+          battery_condition: "54Wh remaining of 97Wh design capacity (55% health).",
+          component_condition: "Left cooling fan bearing worn out; motherboard and GPU test healthy.",
+          inspector_notes: "Bench diagnostics underway. Technician testing fan replacement feasibility.",
+          outcome: "refurbishment",
+          outcome_reason: "Premium display and chassis; fan replacement cost estimated under ₹1,200.",
+          recommended_offer: 21500,
+          inspected_at: "2026-11-12T14:30:00Z",
+          inspector_name: "Imran Siddiqui (Senior Technician)",
+        },
+      },
+    ],
+    history: [
+      {
+        id: "hist-11",
+        pickup_id: "pk-demo-002",
+        to_status: "pickup_requested",
+        actor_name: "Aarav Sharma (Customer)",
+        notes: "Pickup request initiated.",
+        created_at: "2026-11-10T09:00:00Z",
+      },
+      {
+        id: "hist-12",
+        pickup_id: "pk-demo-002",
+        from_status: "pickup_requested",
+        to_status: "collection_assigned",
+        actor_name: "Operations Dispatch",
+        notes: "Assigned to Rajesh Kumar.",
+        created_at: "2026-11-10T12:00:00Z",
+      },
+      {
+        id: "hist-13",
+        pickup_id: "pk-demo-002",
+        from_status: "collection_assigned",
+        to_status: "pickup_scheduled",
+        actor_name: "System",
+        notes: "Scheduled for 2026-11-12.",
+        created_at: "2026-11-10T15:00:00Z",
+      },
+      {
+        id: "hist-14",
+        pickup_id: "pk-demo-002",
+        from_status: "pickup_scheduled",
+        to_status: "picked_up",
+        actor_name: "Rajesh Kumar",
+        notes: "Device collected and sealed in anti-static transit bag.",
+        created_at: "2026-11-12T13:30:00Z",
+      },
+      {
+        id: "hist-15",
+        pickup_id: "pk-demo-002",
+        from_status: "picked_up",
+        to_status: "received_at_facility",
+        actor_name: "Facility Receiver",
+        notes: "Received at central facility and routed to hardware diagnostic bay 3.",
+        created_at: "2026-11-12T14:00:00Z",
+      },
+      {
+        id: "hist-16",
+        pickup_id: "pk-demo-002",
+        from_status: "received_at_facility",
+        to_status: "inspection",
+        actor_name: "Imran Siddiqui",
+        notes: "Hardware diagnostic examination in progress.",
+        created_at: "2026-11-12T14:30:00Z",
+      },
+    ],
+  },
+  {
+    id: "pk-demo-003",
+    reference_no: "RL-PK-88109",
+    submission_id: "sub-demo-003",
+    user_id: "demo-user-customer-001",
+    customer_name: "Aarav Sharma",
+    contact_phone: "9876543210",
+    address: {
+      street_address: "402 Palm Grove Enclave, 12th Main Road",
+      city: "Bengaluru",
+      state: "Karnataka",
+      postal_code: "560038",
+    },
+    scheduled_date: "2026-11-14",
+    scheduled_time_slot: "09:00 - 12:00 (Morning)",
+    status: "pickup_scheduled",
+    submission_type: "donate",
+    total_items: 2,
+    payout_status: "completed",
+    is_demo: true,
+    assigned_staff_name: "Rajesh Kumar (Field Logistics)",
+    created_at: "2026-11-12T11:00:00Z",
+    updated_at: "2026-11-12T15:00:00Z",
+    items: [
+      {
+        id: "item-004",
+        category_id: "c-4",
+        category_name: "Audio & Peripherals",
+        brand: "Samsung / Dell",
+        model_name: "Legacy CRT Monitor & Heavy Transformers",
+        approximate_age_years: 15,
+        condition_description: "Non-functional, heavy chassis, zero power response, free donation for responsible recycling.",
+        powers_on: false,
+        has_charger: false,
+        images: [],
+      },
+    ],
+    history: [
+      {
+        id: "hist-21",
+        pickup_id: "pk-demo-003",
+        to_status: "pickup_requested",
+        actor_name: "Aarav Sharma (Customer)",
+        notes: "Free responsible donation pickup requested.",
+        created_at: "2026-11-12T11:00:00Z",
+      },
+      {
+        id: "hist-22",
+        pickup_id: "pk-demo-003",
+        from_status: "pickup_requested",
+        to_status: "collection_assigned",
+        actor_name: "Priya Nair",
+        notes: "Assigned to heavy e-waste transport van operated by Rajesh Kumar.",
+        created_at: "2026-11-12T13:30:00Z",
+      },
+      {
+        id: "hist-23",
+        pickup_id: "pk-demo-003",
+        from_status: "collection_assigned",
+        to_status: "pickup_scheduled",
+        actor_name: "System Dispatcher",
+        notes: "Scheduled for doorstep arrival on 2026-11-14 during 09:00 - 12:00 slot.",
+        created_at: "2026-11-12T15:00:00Z",
+      },
+    ],
+  },
+];
+
+// In-memory / dynamic submissions store for browser sessions
+const dynamicPickups: PickupWithDetails[] = [];
+
 // Data access helpers
 export async function getCategories(): Promise<Category[]> {
   return SEED_CATEGORIES;
@@ -234,3 +646,163 @@ export async function getRecyclingRecords(): Promise<RecyclingRecord[]> {
   return SEED_RECYCLING_RECORDS;
 }
 
+// Pickup and Tracking Helpers (Section 5.3 & 5.4)
+export async function getAllPickups(): Promise<PickupWithDetails[]> {
+  return [...dynamicPickups, ...SEED_PICKUPS];
+}
+
+export async function getPickupByReference(
+  referenceNo: string,
+  verificationPhoneOrEmail?: string
+): Promise<PickupWithDetails | null> {
+  const normalizedRef = referenceNo.trim().toUpperCase();
+  const all = [...dynamicPickups, ...SEED_PICKUPS];
+  const found = all.find((p) => p.reference_no.toUpperCase() === normalizedRef);
+
+  if (!found) return null;
+
+  if (verificationPhoneOrEmail) {
+    const cleanInput = verificationPhoneOrEmail.trim().replace(/\D/g, "");
+    const cleanPhone = found.contact_phone.replace(/\D/g, "");
+    if (cleanInput && !cleanPhone.includes(cleanInput) && !cleanInput.includes(cleanPhone)) {
+      // If phone doesn't match and input is not an email
+      if (!verificationPhoneOrEmail.includes("@")) {
+        return null;
+      }
+    }
+  }
+
+  return found;
+}
+
+export interface CreateSubmissionInput {
+  submission_type: SubmissionType;
+  items: Array<{
+    category_id: string;
+    brand: string;
+    model_name: string;
+    approximate_age_years?: number;
+    condition_description: string;
+    powers_on: boolean;
+    has_charger: boolean;
+    serial_number?: string;
+    images?: string[];
+  }>;
+  address: {
+    street_address: string;
+    apartment_suite?: string;
+    city: string;
+    state: string;
+    postal_code: string;
+    landmark?: string;
+    contact_phone: string;
+  };
+  schedule: {
+    scheduled_date: string;
+    scheduled_time_slot: string;
+  };
+  user_id?: string;
+  customer_name?: string;
+}
+
+export async function createEwasteSubmission(
+  input: CreateSubmissionInput
+): Promise<PickupWithDetails> {
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
+  const reference_no = `RL-PK-${randomSuffix}`;
+  const now = new Date().toISOString();
+
+  const categoryMap: Record<string, string> = {
+    "c-1": "Laptops & Notebooks",
+    "c-2": "Smartphones & Tablets",
+    "c-3": "Desktops & Workstations",
+    "c-4": "Audio & Peripherals",
+  };
+
+  const newPickup: PickupWithDetails = {
+    id: `pk-dynamic-${Date.now()}`,
+    reference_no,
+    submission_id: `sub-dynamic-${Date.now()}`,
+    user_id: input.user_id || "demo-user-customer-001",
+    customer_name: input.customer_name || "Valued Contributor",
+    contact_phone: input.address.contact_phone,
+    address: {
+      street_address: input.address.street_address,
+      apartment_suite: input.address.apartment_suite,
+      city: input.address.city,
+      state: input.address.state,
+      postal_code: input.address.postal_code,
+      landmark: input.address.landmark,
+    },
+    scheduled_date: input.schedule.scheduled_date,
+    scheduled_time_slot: input.schedule.scheduled_time_slot,
+    status: "pickup_requested",
+    submission_type: input.submission_type,
+    total_items: input.items.length,
+    payout_status: "pending",
+    is_demo: true,
+    created_at: now,
+    updated_at: now,
+    items: input.items.map((it, idx) => ({
+      id: `item-dyn-${idx}-${Date.now()}`,
+      category_id: it.category_id,
+      category_name: categoryMap[it.category_id] || "Consumer Electronics",
+      brand: it.brand,
+      model_name: it.model_name,
+      approximate_age_years: it.approximate_age_years,
+      condition_description: it.condition_description,
+      powers_on: it.powers_on,
+      has_charger: it.has_charger,
+      serial_number: it.serial_number,
+      images: it.images || [],
+    })),
+    history: [
+      {
+        id: `hist-dyn-${Date.now()}`,
+        pickup_id: `pk-dynamic-${Date.now()}`,
+        to_status: "pickup_requested",
+        actor_name: input.customer_name || "Valued Contributor",
+        notes: `Doorstep collection request submitted for ${input.items.length} device(s) via ${input.submission_type.toUpperCase()} pathway.`,
+        created_at: now,
+      },
+    ],
+  };
+
+  dynamicPickups.unshift(newPickup);
+  return newPickup;
+}
+
+export async function respondToOffer(
+  referenceNo: string,
+  accept: boolean
+): Promise<PickupWithDetails | null> {
+  const pickup = await getPickupByReference(referenceNo);
+  if (!pickup) return null;
+
+  pickup.is_offer_accepted = accept;
+  if (accept) {
+    pickup.status = "processing";
+    pickup.history.push({
+      id: `hist-${Date.now()}`,
+      pickup_id: pickup.id,
+      from_status: "inspection",
+      to_status: "processing",
+      actor_name: pickup.customer_name,
+      notes: `Offer of ₹${pickup.final_offer?.toLocaleString("en-IN")} accepted by customer. Payout processing initiated.`,
+      created_at: new Date().toISOString(),
+    });
+  } else {
+    pickup.status = "completed";
+    pickup.history.push({
+      id: `hist-${Date.now()}`,
+      pickup_id: pickup.id,
+      from_status: "inspection",
+      to_status: "completed",
+      actor_name: pickup.customer_name,
+      notes: `Offer declined by customer. Device return dispatch scheduled per customer request.`,
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  return pickup;
+}
